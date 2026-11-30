@@ -11,6 +11,8 @@ public class C_PlayerGroundDetector : MonoBehaviour
     public bool IsGrounded { get; private set; }
 
     public event Action<bool> A_OnGroundedChanged;
+    //public event Action<C_DynamicPlanetGrav> A_GroundedOnDynamicPlanet;
+    public C_DynamicPlanetGrav CurrentDynamicPlanet { get; private set; }
 
     // Timestamp hasta el cual ignoramos la detección de suelo.
     private float m_SuppressUntil = -1f;
@@ -40,6 +42,11 @@ public class C_PlayerGroundDetector : MonoBehaviour
             var hit = Physics2D.Raycast(origin, dir, m_RayDistance, m_GroundLayer);
             grounded = hit.collider != null;
             Debug.DrawRay(origin, dir * m_RayDistance, Color.red);
+            CurrentDynamicPlanet = planet as C_DynamicPlanetGrav;
+        }
+        else
+        {
+            CurrentDynamicPlanet = null;
         }
 
         SetGrounded(grounded);
@@ -63,6 +70,13 @@ public class C_PlayerGroundDetector : MonoBehaviour
         {
             IsGrounded = true;
             A_OnGroundedChanged.Invoke(true);
+
+            /*
+            var dynamicPlanet = planet as C_DynamicPlanetGrav;
+            if (dynamicPlanet != null)
+            {
+                A_GroundedOnDynamicPlanet?.Invoke(dynamicPlanet);
+            } */
         }
     }
 

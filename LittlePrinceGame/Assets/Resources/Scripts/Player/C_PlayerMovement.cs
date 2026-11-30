@@ -7,6 +7,7 @@ public class C_PlayerMovement : MonoBehaviour
     [SerializeField] private Rigidbody2D m_rb;
     [SerializeField] private C_PlayerAnimation m_Anim;
     [SerializeField] private C_RotateTowardsPlanet m_RotToPlanet;
+    [SerializeField] private C_PlayerGroundDetector m_GroundDetector;
     [Header("Config")]
     [SerializeField] private float m_MoveSpeed = 5f;
     [SerializeField] private float m_Acceleration = 10f;
@@ -18,19 +19,38 @@ public class C_PlayerMovement : MonoBehaviour
         if (m_Anim == null) m_Anim = GetComponentInChildren<C_PlayerAnimation>();
         if (m_rb == null) m_rb = GetComponent<Rigidbody2D>();
         if (m_RotToPlanet == null) m_RotToPlanet = GetComponent<C_RotateTowardsPlanet>();
+        if (m_GroundDetector == null) m_GroundDetector = GetComponent<C_PlayerGroundDetector>();
     }
 
     public void Grounded(Vector2 input)
     {
         m_RotToPlanet.CanRotate = true;
 
+        Vector2 platformVel = Vector2.zero;
+        if (m_GroundDetector != null && m_GroundDetector.CurrentDynamicPlanet != null)
+        {
+            Debug.Log("estoy en planeta dinámico");
+            platformVel = m_GroundDetector.CurrentDynamicPlanet.Rb.linearVelocity;
+        }
+        Vector2 relativeVel = m_rb.linearVelocity - platformVel;
+
         Vector2 worldForce = transform.TransformDirection(input) * m_MoveSpeed;
         m_rb.AddForce(worldForce * m_Acceleration, ForceMode2D.Force);
 
         if (m_rb.linearVelocity.magnitude > m_MoveSpeed)
-            m_rb.linearVelocity = m_rb.linearVelocity.normalized * m_MoveSpeed;
+        {
+            //m_rb.linearVelocity = m_rb.linearVelocity.normalized * m_MoveSpeed;
+            relativeVel = relativeVel.normalized * m_MoveSpeed;
+            m_rb.linearVelocity = relativeVel + platformVel;
+        }
         else
+        {
             m_rb.AddForce(m_rb.linearVelocity * -m_Deceleration, ForceMode2D.Force);
+            if (platformVel != Vector2.zero)
+            {
+                m_rb.linearVelocity = relativeVel + platformVel;
+            }
+        }
 
         // Flip Sprite
         Vector2 localVel = transform.InverseTransformDirection(m_rb.linearVelocity);

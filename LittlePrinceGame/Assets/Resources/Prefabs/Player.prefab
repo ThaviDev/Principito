@@ -5215,6 +5215,7 @@ MonoBehaviour:
   m_rb: {fileID: 0}
   m_Anim: {fileID: 9095539765933867113}
   m_RotToPlanet: {fileID: 0}
+  m_GroundDetector: {fileID: 0}
   m_MoveSpeed: 2
   m_Acceleration: 10
   m_Deceleration: 3
@@ -5265,9 +5266,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::C_PlayerCameraController
   m_Grounded: {fileID: 685892463627721771}
   m_Camera: {fileID: 0}
-  m_SizeGrounded: 1
+  m_SizeGrounded: 2
   m_RotSpeedGround: 0
-  m_SizeAir: 3
+  m_SizeAir: 4
   m_RotSpeedAir: 5
   m_RotateTo0DegreesInAir: 1
 --- !u!114 &8614476759249663197
@@ -5293,6 +5294,7 @@ MonoBehaviour:
   m_MaxHoldDuration: 1
   m_MaxLaunchPower: 350
   m_GroundSuppressionTime: 0.15
+  m_GroundLauchForce: 500
   m_rb: {fileID: 0}
   m_Anim: {fileID: 9095539765933867113}
   m_InputAdapter: {fileID: 0}
@@ -5325,6 +5327,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::C_RotateTowardsPlanet
   m_NearestPlanet: {fileID: 0}
+  m_updateNearestPlanet: 1
   m_CanRotate: 1
   m_Update: 1
 --- !u!114 &7785007820481089828

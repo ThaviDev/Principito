@@ -319,7 +319,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1054515859310313220}
-  - component: {fileID: 7628855661076540294}
   - component: {fileID: 7347801703253654965}
   - component: {fileID: 2263885342640041871}
   m_Layer: 0
@@ -344,18 +343,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2618681233666761371}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &7628855661076540294
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7829974704596485455}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f2f58cda4032f8e408224e97a7556419, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TAG_StarTrail
 --- !u!198 &7347801703253654965
 ParticleSystem:
   m_ObjectHideFlags: 0
@@ -5210,6 +5197,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StarCollectable
   m_value: 1
   m_collectParticle: {fileID: 8497755779762287482, guid: 24099674635972b459a5ac52a07fcd10, type: 3}
+  m_trail: {fileID: 7829974704596485455}
 --- !u!61 &5613921695999442837
 BoxCollider2D:
   m_ObjectHideFlags: 0

@@ -4,12 +4,8 @@ public class StarCollectable : MonoBehaviour, I_Collectable
 {
     [SerializeField] private int m_value = 1;
     [SerializeField] private GameObject m_collectParticle;
-    private C_StarTrail m_trail;
+    [SerializeField] private GameObject m_trail;
     public int Value => m_value;
-    private void Start()
-    {
-        m_trail = GetComponentInChildren<C_StarTrail>();
-    }
     public void Collect(I_Collector who)
     {
         Instantiate(m_collectParticle, transform.position, Quaternion.identity);
@@ -17,7 +13,7 @@ public class StarCollectable : MonoBehaviour, I_Collectable
         C_SoundManager.A_PlaySFX?.Invoke(SFXTypes.ColectablePickup, 1f);
         //var trail = GetComponentInChildren<TrailRenderer>();
         m_trail?.transform.SetParent(null);
-        m_trail.StopPlay = 1f;
+        Destroy(m_trail, 1f);
         Destroy(gameObject);
     }
     private void OnTriggerEnter2D(Collider2D collision)

@@ -39,16 +39,41 @@ public class C_RotateAroundObj : MonoBehaviour
     private void FixedUpdate()
     {
         if (m_NearestPlanet == null || !m_canRotate) return;
-        Vector2 nextPosition = GetNextPosition();
+        //Vector2 nextPosition = GetNextPosition();
 
         if (m_useRigidBody && m_rigidBody != null)
         {
-            m_rigidBody.MovePosition(nextPosition);
+            //m_rigidBody.MovePosition(nextPosition);
+            Vector2 velocity = GetOrbitVelocity();
+            m_rigidBody.linearVelocity = velocity;
         }
         else
         {
-            transform.position = nextPosition;
+            transform.position = GetNextPosition();
         }
+    }
+    private Vector2 GetOrbitVelocity()
+    {
+        // La velocidad angular (radianes por segundo)
+        float angularSpeed = m_orbitRadius > 0.0001f ? m_currentSpeed / m_orbitRadius : 0f;
+        float dir = m_DirectionIsLeft ? 1f : -1f;
+
+        // Actualizamos el ángulo para el siguiente frame
+        m_angle += angularSpeed * dir * Time.fixedDeltaTime;
+
+        // La dirección tangencial (perpendicular al radio) es: (-sin, cos)
+        // Si giramos a la izquierda, es (-sin, cos). Si es a la derecha, se invierte.
+        Vector2 tangentDirection = new Vector2(-Mathf.Sin(m_angle), Mathf.Cos(m_angle)) * dir;
+        Vector2 tangentialVelocity = tangentDirection * m_currentSpeed;
+
+        Vector2 parentVelocity = Vector2.zero;
+        if (m_NearestPlanet is C_DynamicPlanetGrav dynamicParent && dynamicParent.Rb != null)
+        {
+            parentVelocity = dynamicParent.Rb.linearVelocity;
+        }
+
+        // Velocidad = dirección tangencial * rapidez
+        return tangentialVelocity + parentVelocity;
     }
     Vector2 GetNextPosition()
     {
