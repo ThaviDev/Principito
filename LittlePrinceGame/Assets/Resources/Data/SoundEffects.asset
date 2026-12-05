@@ -18,3 +18,8 @@ MonoBehaviour:
     m_Clip: {fileID: 8300000, guid: 0291f39aaff6596438e82075a1eed7b6, type: 3}
     m_Volume: 1
     m_Type: 0
+  - m_Key: ClickButton
+    m_Description: Pickup Tipo 1
+    m_Clip: {fileID: 8300000, guid: bf86d6e3774a4b64a9c222a9d63d79b3, type: 3}
+    m_Volume: 1
+    m_Type: 1

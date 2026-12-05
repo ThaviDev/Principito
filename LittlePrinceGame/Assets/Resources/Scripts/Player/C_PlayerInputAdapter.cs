@@ -31,9 +31,13 @@ public class C_PlayerInputAdapter : MonoBehaviour
     public GroundDirection Direction => m_Direction;
     public bool IsWalkGesture { get; private set; }
     public bool HasActiveDrag { get; private set; }
+    [SerializeField] private Camera m_Camera;
+    private Vector2 m_TouchDownScreenPos;
+    private Quaternion m_TouchDownRotation;
 
     private void Awake()
     {
+        if (m_Camera == null) m_Camera = Camera.main;
         if (m_UI == null) m_UI = FindAnyObjectByType<C_GameplayUI>();
         if (m_GroundDetector == null) m_GroundDetector = GetComponent<C_PlayerGroundDetector>();
     }
@@ -81,6 +85,11 @@ public class C_PlayerInputAdapter : MonoBehaviour
                 m_TouchWorldDown = inptTouchDownObj.transform.position;
             if (!m_WasTouching)
             {
+                if (m_Camera != null)
+                {
+                    m_TouchDownScreenPos = m_Camera.WorldToScreenPoint(m_TouchWorldDown);
+                }
+                m_TouchDownRotation = transform.rotation;
                 // Acabamos de tocar la pantalla
                 A_OnTouchDown?.Invoke(m_TouchWorldDown);
             }
@@ -112,10 +121,18 @@ public class C_PlayerInputAdapter : MonoBehaviour
     {
         if (touch.TouchFollower == null) { Debug.LogWarning("C_PlayerInputAdapter no" +
             "puede conseguir a C_TouchInputManager para GetGroundGesture"); return; }
-        Vector2 currentPos = touch.TouchFollower.transform.position;
-        Vector2 dragVector = (currentPos - m_TouchWorldDown);
+        //Vector2 currentPos = touch.TouchFollower.transform.position;
+        Vector2 currentScreenPos = m_Camera.WorldToScreenPoint(touch.TouchFollower.transform.position);
+        Vector2 screenDrag = currentScreenPos - m_TouchDownScreenPos;
 
-        if (dragVector.sqrMagnitude < 0.2f) { 
+        if (C_TouchInputManager.Instance.InvertDrag)
+        {
+            screenDrag = -screenDrag;
+        }
+        // En screen-space el umbral de "sin drag" es de píxeles, no de metros.
+        // 20 px es un umbral razonable; ajústalo a tu gusto.
+        const float NO_DRAG_SQUR = 400f; // 20px * 20px
+        if (screenDrag.sqrMagnitude < NO_DRAG_SQUR) { 
             WalkInput = Vector2.zero; 
             IsWalkGesture = false;
             HasActiveDrag = false;
@@ -124,13 +141,21 @@ public class C_PlayerInputAdapter : MonoBehaviour
 
         HasActiveDrag = true;
 
-        if (C_TouchInputManager.Instance.InvertDrag)
-        {
-            dragVector = -dragVector;
-        }
+        Vector3 worldDir = m_Camera.transform.right * screenDrag.x + m_Camera.transform.up * screenDrag.y;
+        // Rotamos la dirección del mundo a la rotación que tenía el jugador al iniciar el toque
+        //Vector3 localDir = Quaternion.Inverse(m_TouchDownRotation) * worldDir;
+        Vector3 localDir = transform.InverseTransformDirection(worldDir);
 
-        Vector2 localDragVector = transform.InverseTransformDirection(dragVector);
-        float degrees = Mathf.Atan2(localDragVector.y, localDragVector.x) * Mathf.Rad2Deg;
+        float degrees = Mathf.Atan2(localDir.y, localDir.x) * Mathf.Rad2Deg;
+        if (degrees < 0) { degrees += 360; }
+
+        // 3. --- LÓGICA ANTI-CONGELAMIENTO ---
+        // Guardamos si el jugador ya venía caminando de un frame anterior
+        bool wasWalking = (WalkInput.x != 0);
+
+        //Vector2 localDragVector = transform.InverseTransformDirection(screenDrag);
+        //Vector2 localDragVector = Quaternion.Inverse (m_TouchDownRotation) * screenDrag;
+        //float degrees = Mathf.Atan2(screenDrag.y, screenDrag.x) * Mathf.Rad2Deg;
         if (degrees < 0) { degrees += 360; }
         //Debug.Log("Angulo del Swipe: " + degrees);
         if (degrees <= m_WalkAngle || degrees >= 360f - m_WalkAngle)
@@ -139,12 +164,6 @@ public class C_PlayerInputAdapter : MonoBehaviour
             Debug.Log("Izquierda");
             IsWalkGesture = true;
             m_Direction = GroundDirection.Left;
-        } else if (Mathf.Abs(degrees - 90f) <= m_UpDownAngle)
-        {
-            WalkInput = Vector2.zero;
-            Debug.Log("Arriba");
-            IsWalkGesture = true;
-            m_Direction = GroundDirection.Up;
         }
         else if (Mathf.Abs(degrees - 180f) <= m_WalkAngle)
         {
@@ -153,17 +172,31 @@ public class C_PlayerInputAdapter : MonoBehaviour
             IsWalkGesture = true;
             m_Direction = GroundDirection.Right;
         }
+        else if (Mathf.Abs(degrees - 90f) <= m_UpDownAngle)
+        {
+            if (!wasWalking)
+            {
+                WalkInput = Vector2.zero;
+                Debug.Log("Arriba");
+                IsWalkGesture = true;
+                m_Direction = GroundDirection.Up;
+            }
+        }
         else if (Mathf.Abs(degrees - 270f) <= m_UpDownAngle)
         {
-            WalkInput = Vector2.zero;
-            Debug.Log("Abajo");
-            IsWalkGesture = false;
-            m_Direction = GroundDirection.Down;
+            if (!wasWalking)
+            {
+                WalkInput = Vector2.zero;
+                Debug.Log("Abajo");
+                IsWalkGesture = true;
+                m_Direction = GroundDirection.Down;
+            }
         }
     }
 
     public void StopWalk()
     {
+        m_Direction = GroundDirection.Up;
         WalkInput = Vector2.zero;
     }
 }

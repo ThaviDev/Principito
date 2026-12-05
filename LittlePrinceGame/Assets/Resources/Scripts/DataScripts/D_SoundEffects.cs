@@ -12,6 +12,7 @@ public class SoundEffectData
 public enum SFXTypes
 {
     ColectablePickup,
+    Click,
     LaunchSelf,
     Launch,
     Land,

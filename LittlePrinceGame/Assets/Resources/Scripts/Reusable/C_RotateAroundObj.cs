@@ -3,15 +3,18 @@ using UnityEngine;
 public class C_RotateAroundObj : MonoBehaviour
 {
     [SerializeField] C_PlanetGrav m_NearestPlanet;
+    [SerializeField] float m_currentSpeed;
+    [SerializeField] bool m_randomizeSpeed;
     [SerializeField] float m_maxSpeed;
     [SerializeField] float m_minSpeed;
+    [SerializeField] float m_reachNewSpeedTime;
+    [SerializeField] float m_newSpeedGoal;
     [SerializeField] bool m_DirectionIsLeft;
     [SerializeField] bool m_canRotate;
     [SerializeField] float m_orbitRadius;
     [SerializeField] bool m_updateNearestPlanet;
     [SerializeField] bool m_useRigidBody;
     [SerializeField] Rigidbody2D m_rigidBody;
-    private float m_currentSpeed;
     private float m_angle;
 
     private void OnValidate()
@@ -34,6 +37,7 @@ public class C_RotateAroundObj : MonoBehaviour
         m_orbitRadius = delta.magnitude;
         m_angle = Mathf.Atan2(delta.y, delta.x);
         m_currentSpeed = Random.Range(m_minSpeed, m_maxSpeed);
+        m_newSpeedGoal = m_currentSpeed;
     }
 
     private void FixedUpdate()
@@ -51,6 +55,20 @@ public class C_RotateAroundObj : MonoBehaviour
         {
             transform.position = GetNextPosition();
         }
+        if (m_randomizeSpeed)
+        {
+            if (Mathf.Abs(m_newSpeedGoal - m_currentSpeed) > 0.01f)
+            {
+                m_currentSpeed = Mathf.Lerp(m_currentSpeed, m_newSpeedGoal, Time.fixedDeltaTime / m_reachNewSpeedTime);
+            } else
+            {
+                m_newSpeedGoal = GetNewRandSpeed();
+            }
+        }
+    }
+    private float GetNewRandSpeed()
+    {
+        return Random.Range(m_minSpeed, m_maxSpeed);
     }
     private Vector2 GetOrbitVelocity()
     {

@@ -218,9 +218,8 @@ GameObject:
   m_Component:
   - component: {fileID: 3229818254393849878}
   - component: {fileID: 7783525002672880624}
-  - component: {fileID: 8948146509475140428}
   - component: {fileID: 482284021982408286}
-  - component: {fileID: 5631361427631490906}
+  - component: {fileID: 8948146509475140428}
   - component: {fileID: 6495677280853058646}
   m_Layer: 6
   m_Name: Dynamic Planet
@@ -237,7 +236,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6487183313044625448}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.86632454, w: 0.49948153}
+  m_LocalRotation: {x: 0, y: 0, z: 0.8663264, w: 0.49947843}
   m_LocalPosition: {x: -27.9, y: 27, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -246,7 +245,7 @@ Transform:
   - {fileID: 1509415339296564658}
   - {fileID: 6843649196077534311}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 120.069}
 --- !u!114 &7783525002672880624
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -270,6 +269,31 @@ MonoBehaviour:
   m_PlanetOutline: {fileID: 8856839362738859273}
   m_PlanetSurfaceCollider: {fileID: 8948146509475140428}
   m_rb: {fileID: 6495677280853058646}
+--- !u!114 &482284021982408286
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6487183313044625448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cbfb818aa295dbe489c155ad95c9c9dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::C_RotateAroundObj
+  m_NearestPlanet: {fileID: 0}
+  m_currentSpeed: 0
+  m_randomizeSpeed: 0
+  m_maxSpeed: 0.8
+  m_minSpeed: 0.5
+  m_reachNewSpeedTime: 0
+  m_newSpeedGoal: 0
+  m_DirectionIsLeft: 0
+  m_canRotate: 1
+  m_orbitRadius: 11
+  m_updateNearestPlanet: 0
+  m_useRigidBody: 1
+  m_rigidBody: {fileID: 6495677280853058646}
 --- !u!58 &8948146509475140428
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -306,43 +330,6 @@ CircleCollider2D:
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
   m_Radius: 1.5
---- !u!114 &482284021982408286
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6487183313044625448}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cbfb818aa295dbe489c155ad95c9c9dd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::C_RotateAroundObj
-  m_NearestPlanet: {fileID: 0}
-  m_maxSpeed: 4
-  m_minSpeed: 4
-  m_DirectionIsLeft: 0
-  m_canRotate: 1
-  m_orbitRadius: 11
-  m_updateNearestPlanet: 0
-  m_useRigidBody: 1
-  m_rigidBody: {fileID: 6495677280853058646}
---- !u!114 &5631361427631490906
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6487183313044625448}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 10af5d4fa00b34b4f9c09aa18300210c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::C_RotateTowardsPlanet
-  m_NearestPlanet: {fileID: 0}
-  m_updateNearestPlanet: 0
-  m_CanRotate: 1
-  m_Update: 1
 --- !u!50 &6495677280853058646
 Rigidbody2D:
   serializedVersion: 5

@@ -26,7 +26,7 @@ public class C_PlayerLaunchController : MonoBehaviour
              "perder un aterrizaje real.")]
     [SerializeField] private float m_GroundSuppressionTime = 0.15f;
     [Tooltip("Fuerza fija para lanzarse desde el suelo")]
-    [SerializeField] private float m_GroundLauchForce = 500f;
+    [SerializeField] private float m_GroundLaunchForce = 500f;
 
     [Header("References")]
     [SerializeField] private Rigidbody2D m_rb;
@@ -38,7 +38,8 @@ public class C_PlayerLaunchController : MonoBehaviour
     [SerializeField] GameObject m_Target;
     public bool IsPreparing { get; private set; }
     public event Action A_OnLaunchStart;
-    public event Action A_OnLaunchRelease;
+    // OnLaunchRelease <Direction, Force> (Direction = normalized, Force = final force applied)
+    public event Action<Vector2,float> A_OnLaunchRelease;
 
     private bool m_TouchTracking;
     private bool m_WasGroundedAtBegin;
@@ -174,7 +175,7 @@ public class C_PlayerLaunchController : MonoBehaviour
         bool wasGrounded = m_GroundDetector.IsGrounded;
 
         if (m_WasGroundedAtBegin)
-            launchRb.AddForce(dir * m_GroundLauchForce, ForceMode2D.Force);
+            launchRb.AddForce(dir * m_GroundLaunchForce, ForceMode2D.Force);
         else 
             launchRb.AddForce(dir * force, ForceMode2D.Force);
 
@@ -184,7 +185,7 @@ public class C_PlayerLaunchController : MonoBehaviour
             //m_Anim.SetAnimationState?.Invoke(PlayerAnimationStates.fly);
 
         Reset();
-        A_OnLaunchRelease?.Invoke();
+        A_OnLaunchRelease?.Invoke(dir, force);
     }
 
     private void BeginPrepare(PlayerAnimationStates anim)
