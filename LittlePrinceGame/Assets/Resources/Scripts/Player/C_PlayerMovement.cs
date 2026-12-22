@@ -29,15 +29,16 @@ public class C_PlayerMovement : MonoBehaviour
         Vector2 platformVel = Vector2.zero;
         if (m_GroundDetector != null && m_GroundDetector.CurrentDynamicPlanet != null)
         {
-            Debug.Log("estoy en planeta dinámico");
+            //Debug.Log("estoy en planeta dinámico");
             platformVel = m_GroundDetector.CurrentDynamicPlanet.Rb.linearVelocity;
         }
         Vector2 relativeVel = m_rb.linearVelocity - platformVel;
 
+        // Fuerza de input
         Vector2 worldForce = transform.TransformDirection(input) * m_MoveSpeed;
         m_rb.AddForce(worldForce * m_Acceleration, ForceMode2D.Force);
 
-        if (m_rb.linearVelocity.magnitude > m_MoveSpeed)
+        if (relativeVel.magnitude > m_MoveSpeed)
         {
             //m_rb.linearVelocity = m_rb.linearVelocity.normalized * m_MoveSpeed;
             relativeVel = relativeVel.normalized * m_MoveSpeed;
@@ -45,21 +46,25 @@ public class C_PlayerMovement : MonoBehaviour
         }
         else
         {
-            m_rb.AddForce(m_rb.linearVelocity * -m_Deceleration, ForceMode2D.Force);
+            m_rb.AddForce(relativeVel * -m_Deceleration, ForceMode2D.Force);
+            /*
             if (platformVel != Vector2.zero)
             {
                 m_rb.linearVelocity = relativeVel + platformVel;
-            }
+            }*/
         }
 
         // Flip Sprite
-        Vector2 localVel = transform.InverseTransformDirection(m_rb.linearVelocity);
+        Vector2 currentRelVel = m_rb.linearVelocity - platformVel;
+        Vector2 localVel = transform.InverseTransformDirection(currentRelVel);
         if (input.x > 0.1f && localVel.x > 0.1f)
             m_Anim.FlipSprite(false);
         else if (input.x < -0.1f &&  localVel.x < -0.1f)
             m_Anim.FlipSprite(true);
 
-        m_Anim.SetAnimationState?.Invoke(m_rb.linearVelocity.magnitude < 0.1f ? 
+        // Set Animation State
+        //m_Anim.SetAnimationState?.Invoke(m_rb.linearVelocity.magnitude < 0.1f ? 
+        m_Anim.SetAnimationState?.Invoke(currentRelVel.magnitude < 0.1f ?
             PlayerAnimationStates.idle : 
             PlayerAnimationStates.walk);
     }
