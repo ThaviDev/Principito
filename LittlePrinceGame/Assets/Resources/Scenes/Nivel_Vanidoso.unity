@@ -18003,7 +18003,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 766832625}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: -0.33773312, w: 0.9412419}
+  m_LocalRotation: {x: 0, y: 0, z: -0.33498776, w: 0.94222254}
   m_LocalPosition: {x: -11.424, y: 38.602, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -28377,8 +28377,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::C_ShareTransform
   m_targetTransform: {fileID: 1429536182}
   m_sharePosition: 1
+  m_positionMultiplier: 1
   m_shareRotation: 0
+  m_rotationMultiplier: 1
   m_shareScale: 0
+  m_scaleMultiplier: 1
   m_positionOffset: {x: 0, y: 0, z: -10}
   m_scaleOffset: {x: 0, y: 0, z: 0}
 --- !u!4 &1157046514
@@ -35101,6 +35104,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1484919187}
   - component: {fileID: 1484919186}
+  - component: {fileID: 1484919188}
   m_Layer: 0
   m_Name: Grid
   m_TagString: Untagged
@@ -35136,6 +35140,27 @@ Transform:
   - {fileID: 1863876842}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1484919188
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1484919185}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0253c68730f4da4ebb406326e98bce0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::C_ShareTransform
+  m_targetTransform: {fileID: 633816170}
+  m_sharePosition: 1
+  m_positionMultiplier: 0.4
+  m_shareRotation: 0
+  m_rotationMultiplier: 1
+  m_shareScale: 0
+  m_scaleMultiplier: 1
+  m_positionOffset: {x: 0, y: 0, z: 0}
+  m_scaleOffset: {x: 0, y: 0, z: 0}
 --- !u!114 &1489596701 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6760424137718663571, guid: b73e9a23d88bba149a9efcbcc7ea800f, type: 3}
@@ -36757,7 +36782,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1556018306}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: -0.12954813, w: 0.99157315}
+  m_LocalRotation: {x: 0, y: 0, z: -0.14880404, w: 0.9888667}
   m_LocalPosition: {x: -13.113, y: 39.529, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -40955,7 +40980,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1718229851}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: -0.24097227, w: 0.970532}
+  m_LocalRotation: {x: 0, y: 0, z: -0.24232647, w: 0.97019476}
   m_LocalPosition: {x: -12.227, y: 39.154, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -64926,6 +64951,7 @@ MonoBehaviour:
   m_DialogoId: 0100000011000000
   m_PlayerTag: Player
   m_Provider: {fileID: 0}
+  m_RequireInteraction: 0
 --- !u!1 &3525275945897388205
 GameObject:
   m_ObjectHideFlags: 0

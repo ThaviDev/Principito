@@ -33,6 +33,7 @@ public class C_PlayerLaunchController : MonoBehaviour
     [SerializeField] private C_PlayerAnimation m_Anim;
     [SerializeField] private C_PlayerInputAdapter m_InputAdapter;
     [SerializeField] private C_PlayerGroundDetector m_GroundDetector;
+    [SerializeField] private C_PlayerInteractor m_Interactor;
 
     [Header("Testing")]
     [SerializeField] GameObject m_Target;
@@ -43,6 +44,7 @@ public class C_PlayerLaunchController : MonoBehaviour
 
     private bool m_TouchTracking;
     private bool m_WasGroundedAtBegin;
+    private bool m_HasInteractedThisSwipe = false;
 
     private void Awake()
     {
@@ -54,16 +56,31 @@ public class C_PlayerLaunchController : MonoBehaviour
             m_InputAdapter = GetComponent<C_PlayerInputAdapter>();
         if (m_GroundDetector == null)
             m_GroundDetector = GetComponent<C_PlayerGroundDetector>();
+        if (m_Interactor == null)
+            m_Interactor = GetComponent<C_PlayerInteractor>();
     }
 
     private void Update()
     {
         if (!m_TouchTracking || m_Target == null) return;
         if (C_TouchInputManager.Instance == null || !C_TouchInputManager.Instance.IsTouchPressing) return;
+        // No permitir interaccion durante un diálogo activo
+        if (DialogLoader.Instance != null && DialogLoader.Instance.IsDialogueActive) return;
 
         if (m_WasGroundedAtBegin)
         {
-            // En suelo: sólo "Abajo" congela para lanzarse. Arriba = neutro (para interacciones),
+            // En suelo: sólo "Abajo" congela para lanzarse. Arriba = Interacciones
+            print(m_InputAdapter.Direction);
+            if (m_InputAdapter.Direction == GroundDirection.Up
+                && m_InputAdapter.HasActiveDrag
+                && m_InputAdapter.IsWalkGesture
+                && !m_HasInteractedThisSwipe)
+            {
+                // Interactuar con el objeto tocado (si es interactuable)
+                print("Interactuar con el objeto tocado");
+                m_Interactor.TryInteract();
+                m_HasInteractedThisSwipe = true;
+            }
             // Izq/Der = caminar (WalkInput fluye al motor, sin congelar).
             bool wantsGroundPrepare = m_InputAdapter.HasActiveDrag && m_InputAdapter.Direction == GroundDirection.Down;
 
@@ -212,6 +229,7 @@ public class C_PlayerLaunchController : MonoBehaviour
         IsPreparing = false;
         m_TouchTracking = false;
         m_WasGroundedAtBegin = false;
+        m_HasInteractedThisSwipe = false;
     }
     private GameObject FindTouchTarget(Vector2 worldPos)
     {

@@ -10,6 +10,8 @@ public class DialogInteract : MonoBehaviour
 
     [Tooltip("Opcional. Si se asigna, el ID se pregunta a este proveedor.")]
     [SerializeField] private MonoBehaviour m_Provider;
+    [Tooltip("Se necesita interactuar para activar el dialogo o solo es por tocarlo")]
+    [SerializeField] private bool m_RequireInteraction = false;
 
     private int m_CurrentDialogId = 0;
     private bool m_PlayerInRange = false;
@@ -42,11 +44,17 @@ public class DialogInteract : MonoBehaviour
         if (!m_PlayerInRange || m_HasTriggered || m_GroundDetector == null) return;
         if (!m_GroundDetector.IsGrounded) return;
         if (DialogLoader.Instance == null || DialogLoader.Instance.IsDialogueActive) return;
+        if (m_RequireInteraction)
+        {
+            return;
+        }
         m_HasTriggered = true;
-        Interactuar(m_GroundDetector.GetComponent<C_PlayerMotor>());
+        Interactuar(m_GroundDetector.GetComponent<C_PlayerMotor>().gameObject);
     }
-    public void Interactuar(C_PlayerMotor player)
+    // Quiero que Interactuar se detone con el UnityEvent de C_ObjInteract
+    public void Interactuar(GameObject player)
     {
+        var motor = player.GetComponent<C_PlayerMotor>();
         int dialogId = m_DialogoId[m_CurrentDialogId];
 
         // ESTO DISPARA EL DIALOGO
