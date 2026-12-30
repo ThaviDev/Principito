@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class C_TouchInputManager : MonoBehaviour
@@ -94,6 +95,19 @@ public class C_TouchInputManager : MonoBehaviour
             Distance = Vector2.Distance(m_touchStartPos, touchUpPosition),
             StartPos = m_touchStartPos,
             EndPos = touchUpPosition
+        };
+    }
+    public TouchGesture GetCurrentGesture()
+    {
+        if (!m_isTouchPressing)
+            return LastGesture;
+
+        return new TouchGesture
+        {
+            Duration = Time.unscaledTime - m_touchStartTime,
+            Distance = Vector2.Distance(m_touchStartPos, m_touchCurrentPos),
+            StartPos = m_touchStartPos,
+            EndPos = m_touchCurrentPos
         };
     }
     /*

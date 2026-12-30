@@ -46,6 +46,15 @@ public class C_PlayerLaunchController : MonoBehaviour
     private bool m_WasGroundedAtBegin;
     private bool m_HasInteractedThisSwipe = false;
 
+    // Fuerza que se aplicaría si se soltara ahora mismo. 0 si no se está preparando
+    public float CurrentLaunchForce { get; private set; }
+
+    // Fuerza actual normalizada 0..1 respecto a m_MaxLaunchPower. Ideal para barras de carga
+    public float CurrentLaunchForceNormalized { get; private set; }
+
+    // Se dispara cada frame mientras se prepara un lanzamiento, con la fuerza actual
+    public event Action<float> A_OnLaunchForceChanged;
+
     private void Awake()
     {
         if (m_Anim == null)
@@ -66,6 +75,9 @@ public class C_PlayerLaunchController : MonoBehaviour
         if (C_TouchInputManager.Instance == null || !C_TouchInputManager.Instance.IsTouchPressing) return;
         // No permitir interaccion durante un diálogo activo
         if (DialogLoader.Instance != null && DialogLoader.Instance.IsDialogueActive) return;
+
+        if (IsPreparing)
+            UpdateCurrentLaunchForce();
 
         if (m_WasGroundedAtBegin)
         {
@@ -113,6 +125,21 @@ public class C_PlayerLaunchController : MonoBehaviour
         }
         */
     }
+    private void UpdateCurrentLaunchForce()
+    {
+        var tm = C_TouchInputManager.Instance;
+        if (tm == null) return;
+
+        var liveGesture = tm.GetCurrentGesture();
+        float force = CalculateLaunchForce(liveGesture);
+
+        CurrentLaunchForce = force;
+        CurrentLaunchForceNormalized = m_MaxLaunchPower > 0f
+            ? Mathf.Clamp01(force / m_MaxLaunchPower)
+            : 0f;
+
+        A_OnLaunchForceChanged?.Invoke(force);
+    }
 
     public void TryBegin(Vector2 touchWorldPos, bool isGrounded)
     {
@@ -130,7 +157,7 @@ public class C_PlayerLaunchController : MonoBehaviour
 
         if (!isGrounded)
         {
-            BeginPrepare(PlayerAnimationStates.spinning);
+            BeginPrepare(PlayerAnimationStates.prepareJump);
         }
         /*
         if (target == this.gameObject)
@@ -155,7 +182,6 @@ public class C_PlayerLaunchController : MonoBehaviour
         if (!IsPreparing || m_Target == null) return;
         var launchRb = m_Target.GetComponent<Rigidbody2D>();
         if (launchRb != null) launchRb.linearVelocity = Vector2.zero;
-        //print("Objeto seleccionado esta en velocidad 0");
     }
     public void TryRelease(Vector2 fromWorld, Vector2 toWorld)
     {
@@ -190,11 +216,12 @@ public class C_PlayerLaunchController : MonoBehaviour
 
         bool isSelf = (m_Target == this.gameObject);
         bool wasGrounded = m_GroundDetector.IsGrounded;
-
+        
         if (m_WasGroundedAtBegin)
-            launchRb.AddForce(dir * m_GroundLaunchForce, ForceMode2D.Force);
+            launchRb.AddForce((dir * force) * 1.2f, ForceMode2D.Force);
         else 
             launchRb.AddForce(dir * force, ForceMode2D.Force);
+        
 
         if (isSelf && wasGrounded)
             m_GroundDetector.SuppressGroundDetection(m_GroundSuppressionTime);
@@ -230,6 +257,10 @@ public class C_PlayerLaunchController : MonoBehaviour
         m_TouchTracking = false;
         m_WasGroundedAtBegin = false;
         m_HasInteractedThisSwipe = false;
+
+        CurrentLaunchForce = 0f;
+        CurrentLaunchForceNormalized = 0f;
+        A_OnLaunchForceChanged?.Invoke(0f);
     }
     private GameObject FindTouchTarget(Vector2 worldPos)
     {
